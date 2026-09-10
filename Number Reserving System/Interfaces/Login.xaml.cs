@@ -1,5 +1,7 @@
 ﻿using MaterialDesignThemes.Wpf;
+using Microsoft.Data.SqlClient;
 using Number_Reserving_System.Interfaces.AdminUC;
+using Number_Reserving_System.Resources;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -25,6 +27,9 @@ namespace Number_Reserving_System.Interfaces
         {
             InitializeComponent();
             this.SourceInitialized += OnSourceInitialized;
+
+            DataObject.AddPastingHandler(UsernameTB, BlockingPaste);
+            DataObject.AddPastingHandler(PassPB, BlockingPaste);
         }
 
         //-- This part removes the default rounded corners of windows 11 ---------------
@@ -45,7 +50,7 @@ namespace Number_Reserving_System.Interfaces
             ref int pvAttribute,
             int cbAttribute);
 
-        //--------------------------------------------------------------------------------
+        //------------------------------------------------------------------------------
 
         private void CloseBttn_Click(object sender, RoutedEventArgs e)
         {
@@ -57,58 +62,43 @@ namespace Number_Reserving_System.Interfaces
             this.WindowState = WindowState.Minimized;
         }
 
-        private void LoginBttn_Click(object sender, RoutedEventArgs e)
+        private void BlockingPaste(object sender, DataObjectPastingEventArgs e)
         {
-            Message messageWin = new Message();
-            messageWin.OpacityHandler(this);
-            messageWin.TrueBttnTxt.Text = "OK";
+            e.CancelCommand();
+        }
 
-            if ((String.IsNullOrWhiteSpace(UsernameTB.Text)) && (String.IsNullOrWhiteSpace(PassTB.Password)))
+        private void WindowLaunchManager(string Role)
+        {
+            Admin adminWin = new Admin();
+            Register registerWin = new Register();
+
+            switch (Role)
             {
-                messageWin.MsgTB.Text = "Username and Password is empty!";
-                messageWin.ShowDialog();
-            }
-            else if (String.IsNullOrWhiteSpace(UsernameTB.Text))
-            {
-                messageWin.MsgTB.Text = "Username is empty!";
-                messageWin.ShowDialog();
-            }
-            else if(String.IsNullOrWhiteSpace(PassTB.Password))
-            {
-                messageWin.MsgTB.Text = "Password is empty!";
-                messageWin.ShowDialog();
-            }
-            else
-            {
-                if((UsernameTB.Text == "admin") && (PassTB.Password == "admin"))
-                {
-                    Admin adminWin = new Admin();
+                case "A":
                     adminWin.Show();
                     this.Close();
-                }
-                else if((UsernameTB.Text == "display") && (PassTB.Password == "display"))
-                {
-                    Register registerWin = new Register();
+
+                    break;
+
+                case "O":
+                    adminWin.MainContent.Content = new Numbers();
+                    adminWin.Show();
+                    adminWin.UsersBttn.IsEnabled = false;
+                    this.Close();
+
+                    break;
+
+                case "V":
                     registerWin.Show();
                     this.Close();
-                }
-                else
-                {
-                    messageWin.MsgTB.Text = "Username or Password wrong!";
-                    messageWin.ShowDialog();
-                }
+
+                    break;
             }
         }
 
         private void UsernameTB_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             Regex limit = new Regex("[^a-zA-Z0-9@_]");
-            e.Handled = limit.IsMatch(e.Text);
-        }
-
-        private void PassTB_PreviewTextInput(object sender, TextCompositionEventArgs e)
-        {
-            Regex limit = new Regex("[^a-zA-Z0-9@#*_]");
             e.Handled = limit.IsMatch(e.Text);
         }
 
@@ -120,11 +110,96 @@ namespace Number_Reserving_System.Interfaces
             }
         }
 
-        private void PassTB_PreviewKeyDown(object sender, KeyEventArgs e)
+        private void PassPB_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            Regex limit = new Regex("[^a-zA-Z0-9@#*_]");
+            e.Handled = limit.IsMatch(e.Text);
+        }
+
+        private void PassPB_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Space)
             {
                 e.Handled = true;
+            }
+        }
+
+        //----------- Database Connected Methods -----------
+
+        DataBase db = new DataBase();
+
+        private void LoginBttn_Click(object sender, RoutedEventArgs e)
+        {
+            Message messageWin = new Message();
+            messageWin.OpacityHandler(this);
+            messageWin.TrueBttnTxt.Text = "OK";
+
+            if (string.IsNullOrWhiteSpace(UsernameTB.Text) && string.IsNullOrWhiteSpace(PassPB.Password))
+            {
+                messageWin.MsgTB.Text = "Enter login details!";
+                messageWin.ShowDialog();
+
+                return;
+            }
+            else if (string.IsNullOrWhiteSpace(UsernameTB.Text))
+            {
+                messageWin.MsgTB.Text = "Enter the username!";
+                messageWin.ShowDialog();
+
+                return;
+            }
+            else if (string.IsNullOrWhiteSpace(PassPB.Password))
+            {
+                messageWin.MsgTB.Text = "Enter the password!";
+                messageWin.ShowDialog();
+
+                return;
+            }
+
+            string DraftUsername = UsernameTB.Text;
+            string DraftPassword = PassPB.Password;
+
+            using (SqlConnection connection = db.GetConnection())
+            {
+                try
+                {
+                    connection.Open();
+
+                    string Query = @"SELECT Role FROM Logins WHERE Username = @Username AND Password = @Password";
+
+                    using (SqlCommand command  = new SqlCommand(Query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Username", DraftUsername);
+                        command.Parameters.AddWithValue("@Password", DraftPassword);
+
+                        object result = command.ExecuteScalar();
+
+                        if (result == null)
+                        {
+                            messageWin.MsgTB.Text = "Invalid username or password!";
+                            messageWin.ShowDialog();
+
+                            UsernameTB.Clear();
+                            PassPB.Clear();
+
+                            return;
+                        }
+
+                        string Role = result.ToString().Trim();
+
+                        WindowLaunchManager(Role);
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    messageWin.MsgTB.Text = "Connection to database failed!";
+                    messageWin.ShowDialog();
+                }
+                catch (Exception ex)
+                {
+                    messageWin.MsgTB.Text = ex.Message;
+                    messageWin.ShowDialog();
+                }
             }
         }
     }

@@ -199,7 +199,7 @@
                                  Padding="10"
                                  Width="270"
                                  Height="45"
-                                 MaxLength="10"
+                                 MaxLength="15"
                                  Foreground="Black"
                                  Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                  materialDesign:HintAssist.Hint="Username"
@@ -212,13 +212,13 @@
 
                         <!--Password-->
                         <PasswordBox Grid.Row="2"
-                                     x:Name="PassTB"
+                                     x:Name="PassPB"
                                      FontSize="15"
                                      FontFamily="pack://application:,,,/assets/fonts/#Alan Sans"
                                      Padding="10"
                                      Width="270"
                                      Height="45"
-                                     MaxLength="10"
+                                     MaxLength="15"
                                      Foreground="Black"
                                      Style="{StaticResource MaterialDesignOutlinedRevealPasswordBox}"
                                      materialDesign:HintAssist.Hint="Password"
@@ -226,8 +226,8 @@
                                      materialDesign:TextFieldAssist.HasClearButton="True"
                                      materialDesign:TextFieldAssist.CharacterCounterVisibility="Hidden"
                                      materialDesign:TextFieldAssist.ClearButtonSize="19"
-                                     PreviewTextInput="PassTB_PreviewTextInput"
-                                     PreviewKeyDown="PassTB_PreviewKeyDown"/>
+                                     PreviewTextInput="PassPB_PreviewTextInput"
+                                     PreviewKeyDown="PassPB_PreviewKeyDown"/>
 
                         <!--Login Button-->
                         <Button Grid.Row="3"

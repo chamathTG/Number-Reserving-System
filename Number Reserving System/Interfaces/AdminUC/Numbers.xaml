@@ -150,9 +150,32 @@
             <!--Number Table-->
             <DataGrid Grid.Row="1"
                       Grid.Column="1"
-                      x:Name="UserInfoTable"
+                      x:Name="NumberTable"
                       Style="{StaticResource MaterialDesignDataGrid}"
-                      AutoGenerateColumns="True"/>
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionChanged="NumberTable_SelectionChanged">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header=""
+                        Binding="{Binding Id}"/>
+
+                    <DataGridTextColumn Header="Name"
+                        Binding="{Binding Name}"/>
+
+                    <DataGridTextColumn Header="ID Number"
+                        Binding="{Binding Id_Num}"/>
+
+                    <DataGridTextColumn Header="Service"
+                        Binding="{Binding Service}"/>
+
+                    <DataGridTextColumn Header="Number"
+                        Binding="{Binding Number}"/>
+
+                </DataGrid.Columns>
+
+            </DataGrid>
 
         </Grid>
 
@@ -166,13 +189,14 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <!--Add User Button-->
+            <!--Number Reset Button-->
             <Button Grid.Row="1"
                     x:Name="NumResetBttn"
                     Width="200"
                     Height="45"
                     Background="Brown"
-                    materialDesign:ElevationAssist.Elevation="Dp0">
+                    materialDesign:ElevationAssist.Elevation="Dp0"
+                    Click="NumResetBttn_Click">
 
                 <StackPanel Orientation="Horizontal">
 
@@ -192,13 +216,14 @@
 
             </Button>
 
-            <!--Edit User Button-->
+            <!--Delete Number Button-->
             <Button Grid.Row="2"
                     x:Name="DelNumBttn"
                     Width="200"
                     Height="45"
                     Background="Brown"
-                    materialDesign:ElevationAssist.Elevation="Dp0">
+                    materialDesign:ElevationAssist.Elevation="Dp0"
+                    Click="DelNumBttn_Click">
 
                 <StackPanel Orientation="Horizontal">
 

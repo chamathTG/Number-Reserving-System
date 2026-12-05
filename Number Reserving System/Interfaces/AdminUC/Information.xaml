@@ -38,9 +38,40 @@
             <!--Information Table-->
             <DataGrid Grid.Row="1"
                       Grid.Column="1"
-                      x:Name="UserInfoTable"
+                      x:Name="InfoTable"
                       Style="{StaticResource MaterialDesignDataGrid}"
-                      AutoGenerateColumns="True"/>
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header=""
+                                        Binding="{Binding Id}"/>
+                    
+                    <DataGridTextColumn Header="Date"
+                                        Binding="{Binding Date, StringFormat={}{0:yyyy/MM/dd}}"/>
+
+                    <DataGridTextColumn Header="Name"
+                                        Binding="{Binding Name}"/>
+
+                    <DataGridTextColumn Header="Contact Number"
+                                        Binding="{Binding Contact_Num}"/>
+
+                    <DataGridTextColumn Header="ID Number"
+                                        Binding="{Binding Id_Num}"/>
+
+                    <DataGridTextColumn Header="Service"
+                                        Binding="{Binding Service}"/>
+
+                    <DataGridTextColumn Header="Extra Info"
+                                        Binding="{Binding Extra_Info}"/>
+
+                    <DataGridTextColumn Header="Number"
+                                        Binding="{Binding Number}"/>
+
+                </DataGrid.Columns>
+                
+            </DataGrid>
 
         </Grid>
 
@@ -70,7 +101,9 @@
                      materialDesign:HintAssist.Hint="ID Number"
                      materialDesign:HintAssist.Foreground="Black"
                      materialDesign:TextFieldAssist.HasClearButton="True"
-                     materialDesign:TextFieldAssist.ClearButtonSize="19"/>
+                     materialDesign:TextFieldAssist.ClearButtonSize="19"
+                     PreviewTextInput="SearchTB_PreviewTextInput"
+                     PreviewKeyDown="SearchTB_PreviewKeyDown"/>
 
             <!--Search Button-->
             <Button Grid.Column="3"
@@ -78,7 +111,8 @@
                     Width="200"
                     Height="45"
                     Background="Brown"
-                    materialDesign:ElevationAssist.Elevation="Dp0">
+                    materialDesign:ElevationAssist.Elevation="Dp0"
+                    Click="SearchBttn_Click">
 
                 <StackPanel Orientation="Horizontal">
 
@@ -104,7 +138,8 @@
                     Width="65"
                     Height="45"
                     Background="Brown"
-                    materialDesign:ElevationAssist.Elevation="Dp0">
+                    materialDesign:ElevationAssist.Elevation="Dp0"
+                    Click="ResetBttn_Click">
 
                 <StackPanel Orientation="Horizontal">
 
